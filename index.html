@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<!-- saved from url=(0342)file:///Users/go.tsutsumi/Library/Application%20Support/Claude/local-agent-mode-sessions/23cb9c7f-46cb-4441-b602-bc397507370a/f2380e0c-ae60-4b04-b05c-0fabf09a0d67/local_4620dfbd-04e8-4a18-95f8-4beb35485cab/outputs/LOGILESS_ROI%E3%82%B7%E3%83%9F%E3%83%A5%E3%83%AC%E3%83%BC%E3%82%BF%E3%83%BC_%E5%B7%A5%E6%95%B0%E7%89%B9%E5%8C%96%E7%89%88v2.html -->
+<html lang="ja"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOGILESS ROI シミュレーター（工数特化版）</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --lb: #0073B6;
+  --navy: #0d2d4f;
+  --green: #1a7840;
+  --bg: #e8ecf2;
+  --card-border: #dde3ec;
+  --card-bg: #f6f8fb;
+}
+html, body {
+  background: var(--bg);
+  font-family: 'Hiragino Kaku Gothic ProN','Hiragino Sans','Yu Gothic',sans-serif;
+  font-size: 11px; color: #1e2a3a;
+}
+/* PAGE */
+.page {
+  width: 1140px; margin: 20px auto; background: white;
+  box-shadow: 0 2px 6px rgba(0,0,0,.06), 0 10px 36px rgba(0,0,0,.1);
+  border-radius: 12px;
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 16px 20px 14px;
+}
+@media print {
+  html, body { background: white; }
+  .page {
+    margin: 0; box-shadow: none; border-radius: 0;
+    width: 277mm;
+    padding: 8px 12px 8px;
+    gap: 7px;
+    zoom: 0.92;
+  }
+  .no-print { display: none !important; }
+  .main { gap: 8px; }
+  .card-hd { padding: 6px 12px; min-height: 32px; }
+  .it td { padding: 3px 5px; }
+  .sc { padding: 6px 8px; }
+  .ci { gap: 4px; }
+  .ct-single { height: 14px; }
+  .pf { padding-top: 7px; }
+  @page { size: A4 landscape; margin: 5mm; }
+}
+/* HEADER */
+.ph {
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom: 2px solid var(--navy); padding-bottom: 12px;
+}
+.ph-left { display:flex; align-items:center; gap:12px; }
+.ph-logo {
+  width:36px; height:36px; background:var(--navy); border-radius:8px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; flex-shrink:0;
+}
+.ph h1 { font-size:15px; font-weight:800; color:var(--navy); letter-spacing:-.2px; }
+.ph .sub { font-size:9.5px; color:#94a3b8; margin-top:3px; }
+/* SETTINGS BAR */
+.sb {
+  display:flex; align-items:center; gap:11px; flex-wrap:wrap;
+  background: var(--card-bg); border-radius: 9px;
+  border: 1px solid var(--card-border);
+  padding: 8px 16px;
+}
+.sb-label { font-size: 9px; color: #94a3b8; font-weight: 800; white-space: nowrap; letter-spacing: .4px; }
+.sb-input {
+  padding: 4px 8px; border: 1px solid #dde3ec; border-radius: 5px;
+  font-size: 11px; font-weight: 700; color: #1e2a3a;
+  background: white; transition: border-color .15s;
+}
+.sb-input:focus { outline:none; border-color:var(--lb); box-shadow:0 0 0 2px rgba(0,115,182,.1); }
+.seg { display:flex; border-radius:6px; overflow:hidden; border:1px solid #dde3ec; }
+.seg button {
+  padding: 5px 14px; border: none; background: white;
+  cursor: pointer; font-size: 10px; font-weight: 700; color: #94a3b8;
+  transition: all .15s;
+}
+.seg button + button { border-left: 1px solid #dde3ec; }
+.seg button.act { background: var(--navy); color: white; }
+.seg button:hover:not(.act) { color: var(--navy); }
+.pills { display:flex; gap:4px; }
+.pills button {
+  padding: 3px 10px; border-radius: 10px; border: 1px solid #dde3ec;
+  background: white; cursor: pointer; font-size: 10px; font-weight: 700;
+  color: #94a3b8; transition: all .15s;
+}
+.pills button.act { background: var(--lb); color: white; border-color: var(--lb); }
+.pills button:hover:not(.act) { border-color: var(--lb); color: var(--lb); }
+/* MAIN GRID */
+.main { display:grid; grid-template-columns: 54fr 46fr; gap:12px; }
+/* CARD */
+.card {
+  border: 1px solid var(--card-border); border-radius: 10px; overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04);
+}
+.card-hd {
+  background: var(--card-bg); border-bottom: 1px solid var(--card-border);
+  padding: 9px 14px; display: flex; align-items: center; justify-content: space-between;
+  min-height: 40px;
+}
+.card-hd h3 { font-size: 11px; font-weight: 800; color: var(--navy); letter-spacing: -.1px; }
+.card-bd { padding: 0; }
+/* ITEMS TABLE */
+.it { width:100%; border-collapse:collapse; }
+.it td { padding: 4px 5px; vertical-align: middle; border-bottom: 1px solid #f0f3f8; }
+.it tr:last-child td { border-bottom: none; }
+.tbl-hd td {
+  padding: 6px 5px 5px;
+  font-size: 8.5px; font-weight: 800; color: #94a3b8;
+  letter-spacing: .4px; border-bottom: 1.5px solid #e4e9f2 !important;
+  white-space: nowrap; background: white;
+}
+.tc  { width: 22px; padding-left: 8px !important; }
+.tn  { font-size: 9.5px; color: #1e2a3a; width: 152px; font-weight: 700; line-height: 1.3; }
+.tn.dis { color: #c8d3e0; text-decoration: line-through; }
+.trs { font-size: 8.5px; color: #64748b; line-height: 1.55; }
+.trs.dis { color: #e2e8f0; }
+.hi {
+  width: 52px; padding: 2px 5px; border: 1px solid #dde3ec; border-radius: 4px;
+  font-size: 10px; font-weight: 700; text-align: right; color: var(--navy);
+  transition: border-color .15s;
+}
+.hi:focus { outline:none; border-color:var(--lb); background:#f0f8ff; }
+.hi:disabled { background:#f8fafc; color:#c8d3e0; border-color:#edf1f7; }
+/* RIGHT COLUMN */
+.right-col { display:flex; flex-direction:column; gap:10px; }
+/* CHART */
+.chart-wrap { display:flex; flex-direction:column; gap:7px; }
+.ci { display:flex; align-items:center; gap:6px; }
+.cl { width:116px; font-size:8.5px; color:#475569; text-align:right; flex-shrink:0; line-height:1.35; }
+.rbadge {
+  display:inline-block; padding:3px 5px; border-radius:8px;
+  font-size:8.5px; font-weight:800; text-align:center; line-height:1.4;
+}
+.rg { background:#ecfdf5; color:#059669; }
+.ro { background:#fff7ed; color:#ea580c; }
+.ry { background:#fefce8; color:#ca8a04; }
+.c-badge { width:44px; flex-shrink:0; text-align:center; }
+.ct-wrap { flex:1; display:flex; flex-direction:column; gap:3px; }
+.ct-single { height:17px; background:#f1f5f9; border-radius:4px; position:relative; overflow:visible; }
+.ct-fill {
+  position:absolute; left:0; top:0; height:100%; border-radius:4px;
+  display:flex; align-items:center; padding-left:6px;
+  font-size:8px; font-weight:700; color:white; white-space:nowrap;
+}
+/* SUMMARY PANELS */
+.roi-panels { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:stretch; }
+.roi-panel { border:1px solid var(--card-border); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
+.roi-panel-effect { border-color:#185fa5; }
+.roi-panel-hd { padding:6px 14px; background:var(--card-bg); border-bottom:1px solid var(--card-border); text-align:center; }
+.roi-panel-effect .roi-panel-hd { background:#0d2d4f; border-bottom-color:#0d2d4f; }
+.roi-panel-hd p { font-size:11px; font-weight:800; letter-spacing:.8px; color:#64748b; margin:0; }
+.roi-panel-effect .roi-panel-hd p { color:rgba(255,255,255,.92); }
+.roi-panel-row { flex:1; padding:7px 13px; display:flex; justify-content:space-between; align-items:center; background:var(--card-bg); }
+.roi-panel-row + .roi-panel-row { border-top:1px solid var(--card-border); }
+.roi-row-left { display:flex; flex-direction:column; gap:3px; }
+.roi-icon-lbl { display:flex; align-items:center; gap:5px; }
+.roi-lbl { font-size:11px; font-weight:700; color:#475569; margin:0; white-space:nowrap; }
+.roi-sub { font-size:9px; color:#94a3b8; margin:0; }
+.roi-row-right { display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
+.roi-val { font-size:20px; font-weight:800; color:var(--navy); line-height:1; white-space:nowrap; margin:0; }
+.roi-val-unit { font-size:10px; font-weight:400; color:#94a3b8; margin-left:3px; }
+.roi-val-sub { font-size:9px; color:#94a3b8; white-space:nowrap; margin:0; }
+/* 時間行 (青) */
+.roi-time-row { background:#e8f4fd; }
+.roi-time-row + .roi-panel-row { border-top-color:#b8d9f5; }
+.roi-time-row .roi-lbl { color:#185fa5; }
+.roi-time-row .roi-sub { color:#185fa5; }
+.roi-time-row .roi-val { color:#0c447c; }
+.roi-time-row .roi-val-sub { color:#185fa5; }
+/* 年間換算行 (緑) */
+.roi-yr-row { background:#eaf3de; }
+.roi-yr-row + .roi-panel-row { border-top-color:#c0dda5; }
+.roi-yr-row .roi-lbl { color:#3b6d11; }
+.roi-yr-row .roi-sub { color:#3b6d11; }
+.roi-yr-row .roi-val { color:#27500a; }
+.roi-yr-row .roi-val-sub { color:#3b6d11; }
+/* CATEGORY HEADER ROW */
+.cat-row td {
+  padding: 5px 10px; font-size: 9px; font-weight: 800;
+  letter-spacing: 0.7px; color: white;
+}
+/* FOOTER */
+.pf {
+  color:#c8d3e0; line-height:1.9; padding-top:12px;
+  border-top:1px solid #e4e9f2;
+}
+.pf strong { color:#94a3b8; }
+/* BUTTONS */
+.btn {
+  padding: 5px 13px; border-radius: 6px; border: 1px solid #dde3ec;
+  background: white; cursor: pointer; font-size: 10px; font-weight: 700;
+  color: #475569; transition: all .15s; white-space: nowrap;
+}
+.btn:hover { border-color:var(--navy); color:var(--navy); }
+.btn-pri { background:var(--navy); color:white; border-color:var(--navy); }
+.btn-pri:hover { background:#163d6a; border-color:#163d6a; }
+/* TOAST */
+.toast {
+  position:fixed; bottom:26px; left:50%;
+  transform:translateX(-50%) translateY(14px);
+  background:#1e2a3a; color:white; padding:9px 22px;
+  border-radius:20px; font-size:12px; opacity:0;
+  transition:all .3s; pointer-events:none; z-index:9999;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+/* SHARE MODAL */
+.modal-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,.4); z-index:1000;
+  align-items:center; justify-content:center;
+}
+.modal-overlay.open { display:flex; }
+.modal-box {
+  background:white; border-radius:14px; padding:24px 26px;
+  width:520px; box-shadow:0 8px 40px rgba(0,0,0,.2);
+}
+.modal-title { font-size:14px; font-weight:800; color:var(--navy); margin-bottom:5px; }
+.modal-desc  { font-size:11px; color:#94a3b8; margin-bottom:16px; line-height:1.7; }
+.modal-url-wrap { display:flex; gap:8px; margin-bottom:10px; }
+.modal-url-input {
+  flex:1; padding:8px 10px; border:1.5px solid #dde3ec; border-radius:7px;
+  font-size:11px; color:#1e2a3a; font-family:monospace; background:#f6f8fb;
+}
+.modal-url-input:focus { outline:none; }
+.modal-btn-copy {
+  padding:8px 16px; background:var(--lb); color:white; border:none;
+  border-radius:7px; font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap;
+}
+.modal-btn-copy:hover { background:#005a9c; }
+.modal-footer { display:flex; justify-content:flex-end; margin-top:16px; }
+.modal-btn-close {
+  padding:6px 16px; border:1px solid #dde3ec; background:white;
+  border-radius:7px; font-size:11px; cursor:pointer; color:#64748b;
+  transition: border-color .15s;
+}
+.modal-btn-close:hover { border-color:#94a3b8; color:#1e2a3a; }
+</style>
+</head>
+<body>
+<!-- SHARE MODAL -->
+<div class="modal-overlay" id="share-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-title">🔗 設定URLを共有</div>
+    <div class="modal-desc">このURLを送ると、同じ設定（バージョン・件数・工数・有効項目）でシミュレーターが開きます。</div>
+    <div class="modal-url-wrap">
+      <input class="modal-url-input" id="share-input" type="text" readonly="" onclick="this.select()">
+      <button class="modal-btn-copy" onclick="copyURL()">コピー</button>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn-close" onclick="closeModal()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <!-- HEADER -->
+  <div class="ph">
+    <div class="ph-left">
+      <div class="ph-logo">📦</div>
+      <div>
+        <h1>LOGILESS ROI シミュレーター</h1>
+        <div class="sub">LOGILESS 導入による月間業務工数削減効果の試算ツール</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:7px" class="no-print">
+      <button class="btn btn-pri" onclick="shareURL()">🔗 URLをコピーして共有</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS BAR -->
+  <div class="sb">
+    <div class="seg">
+      <button id="btn-self" class="act" onclick="setType(&#39;self&#39;)">🏭 自社出荷</button>
+      <button id="btn-ext" onclick="setType(&#39;ext&#39;)">🏢 外部倉庫</button>
+    </div>
+    <span style="width:1px;height:18px;background:#e2e6eb;flex-shrink:0"></span>
+    <span class="sb-label">月間出荷件数</span>
+    <div class="pills" id="vol-pills">
+      <button onclick="setVol(100)" class="act">100件</button>
+      <button onclick="setVol(200)">200件</button>
+      <button onclick="setVol(300)">300件</button>
+      <button onclick="setVol(500)">500件</button>
+      <button onclick="setVol(1000)">1,000件</button>
+    </div>
+    <input type="number" id="inp-vol" value="100" min="1" max="99999" step="1" class="sb-input" style="width:68px" oninput="onVolInput()">
+    <span style="font-size:10px;color:#999;flex-shrink:0">件</span>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- LEFT: items table -->
+    <div class="card">
+      <div class="card-hd">
+        <h3>対象作業一覧</h3>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+            <label style="font-size:9px;color:#94a3b8;font-weight:800;white-space:nowrap;letter-spacing:.3px">EC店舗数</label>
+            <select id="inp-stores" onchange="onStores()" style="padding:3px 6px;border:1px solid #dde3ec;border-radius:5px;font-size:10px;font-weight:700;color:#1e2a3a;background:white;cursor:pointer;">
+              <option value="1">1店舗</option>
+              <option value="2">2店舗</option>
+              <option value="3" selected="">3店舗</option>
+              <option value="4">4店舗</option>
+              <option value="5">5店舗</option>
+              <option value="6">6店舗</option>
+              <option value="7">7店舗</option>
+              <option value="8">8店舗</option>
+              <option value="9">9店舗</option>
+              <option value="10">10店舗</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+            <label style="font-size:9px;color:#94a3b8;font-weight:800;white-space:nowrap;letter-spacing:.3px">SKU数</label>
+            <input type="number" id="inp-sku" value="30" min="1" max="99999" step="1" style="width:58px;padding:3px 6px;border:1px solid #dde3ec;border-radius:5px;font-size:10px;font-weight:700;color:#1e2a3a;" oninput="onSKU()">
+            <span style="font-size:10px;color:#94a3b8">SKU</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-bd">
+        <table class="it" id="items-tbl"><tbody><tr class="tbl-hd">
+    <td class="tc"></td>
+    <td style="width:152px">作業項目</td>
+    <td style="text-align:center;width:86px">月間工数</td>
+    <td>作業例</td>
+  </tr><tr class="cat-spacer" data-cat="om" style="height: 0px;"><td colspan="4" style="padding:0;height:0;border:none"></td></tr><tr class="cat-row" data-cat="om"><td colspan="4" style="background:#0d2d4f">受注管理</td></tr><tr>
+      <td class="tc"><input type="checkbox" id="chk-0" checked="" onchange="onCheck(0)"></td>
+      <td class="tn ">受注データ入力・転記</td>
+      <td style="padding:4px 5px;text-align:center;vertical-align:middle">
+        <div style="display:flex;align-items:center;justify-content:center;gap:2px">
+          <input type="number" id="ih-0" class="hi" value="3.4" step="0.5" min="0" oninput="onHours(0)">
+          <span style="font-size:9px;color:#475569">h</span>
+        </div>
+        <div style="font-size:7.5px;color:#94a3b8;margin-top:2px;line-height:1.5;text-align:center">
+          2.05分/件
+        </div>
+      </td>
+      <td class="trs " style="padding-right:8px">• 各ECサイトからCSVをダウンロードし注文データを目視確認・修正<br>• 基幹システムやExcelに取り込み後、商品・数量・住所をチェック。複数モール分を繰り返す</td>
+    </tr><tr>
+      <td class="tc"><input type="checkbox" id="chk-1" checked="" onchange="onCheck(1)"></td>
+      <td class="tn ">送り状・納品書の発行作業</td>
+      <td style="padding:4px 5px;text-align:center;vertical-align:middle">
+        <div style="display:flex;align-items:center;justify-content:center;gap:2px">
+          <input type="number" id="ih-1" class="hi" value="3.2" step="0.5" min="0" oninput="onHours(1)">
+          <span style="font-size:9px;color:#475569">h</span>
+        </div>
+        <div style="font-size:7.5px;color:#94a3b8;margin-top:2px;line-height:1.5;text-align:center">
+          1.9分/件
+        </div>
+      </td>
+      <td class="trs " style="padding-right:8px">• 送り状ソフトへの連携CSVを加工・取込<br>• ECサイトより納品書を出力・印刷。複数モール分繰り返す</td>
+    </tr><tr>
+      <td class="tc"><input type="checkbox" id="chk-2" checked="" onchange="onCheck(2)"></td>
+      <td class="tn ">出荷後ステータス更新・追跡番号反映</td>
+      <td style="padding:4px 5px;text-align:center;vertical-align:middle">
+        <div style="display:flex;align-items:center;justify-content:center;gap:2px">
+          <input type="number" id="ih-2" class="hi" value="4.2" step="0.5" min="0" oninput="onHours(2)">
+          <span style="font-size:9px;color:#475569">h</span>
+        </div>
+        <div style="font-size:7.5px;color:#94a3b8;margin-top:2px;line-height:1.5;text-align:center">
+          2.5分/件
+        </div>
+      </td>
+      <td class="trs " style="padding-right:8px">• 各ECサイト管理画面を開き出荷完了を1件ずつクリック<br>• 追跡番号を手動で各モールに貼り付け登録。API非対応モールは個別操作</td>
+    </tr><tr class="cat-spacer" data-cat="wm" style="height: 60.9844px;"><td colspan="4" style="padding:0;height:0;border:none"></td></tr><tr class="cat-row" data-cat="wm"><td colspan="4" style="background:#1a6640">倉庫管理</td></tr><tr>
+      <td class="tc"><input type="checkbox" id="chk-3" checked="" onchange="onCheck(3)"></td>
+      <td class="tn ">ピッキングリスト・出荷指示書の作成</td>
+      <td style="padding:4px 5px;text-align:center;vertical-align:middle">
+        <div style="display:flex;align-items:center;justify-content:center;gap:2px">
+          <input type="number" id="ih-3" class="hi" value="3.0" step="0.5" min="0" oninput="onHours(3)">
+          <span style="font-size:9px;color:#475569">h</span>
+        </div>
+        <div style="font-size:7.5px;color:#94a3b8;margin-top:2px;line-height:1.5;text-align:center">
+          1.8分/件
+        </div>
+      </td>
+      <td class="trs " style="padding-right:8px">• 受注データをエクセルに貼り付けリスト作成・印刷<br>• 当日分・翌日分を締め時刻ごとに手動で分割・再印刷</td>
+    </tr><tr>
+      <td class="tc"><input type="checkbox" id="chk-4" checked="" onchange="onCheck(4)"></td>
+      <td class="tn ">在庫引当・在庫確認作業</td>
+      <td style="padding:4px 5px;text-align:center;vertical-align:middle">
+        <div style="display:flex;align-items:center;justify-content:center;gap:2px">
+          <input type="number" id="ih-4" class="hi" value="4.3" step="0.5" min="0" oninput="onHours(4)">
+          <span style="font-size:9px;color:#475569">h</span>
+        </div>
+        <div style="font-size:7.5px;color:#94a3b8;margin-top:2px;line-height:1.5;text-align:center">
+          2分/件<br>+60分（SKU固定）
+        </div>
+      </td>
+      <td class="trs " style="padding-right:8px">• 注文が入るたびに在庫管理表を開き残数を目視確認して手動減算<br>• 全SKUの在庫水準を週次確認・複数モール間の売り越し照合</td>
+    </tr><tr>
+      <td class="tc"><input type="checkbox" id="chk-5" checked="" onchange="onCheck(5)"></td>
+      <td class="tn ">在庫棚卸・実地確認作業</td>
+      <td style="padding:4px 5px;text-align:center;vertical-align:middle">
+        <div style="display:flex;align-items:center;justify-content:center;gap:2px">
+          <input type="number" id="ih-5" class="hi" value="1.0" step="0.5" min="0" oninput="onHours(5)">
+          <span style="font-size:9px;color:#475569">h</span>
+        </div>
+        <div style="font-size:7.5px;color:#94a3b8;margin-top:2px;line-height:1.5;text-align:center">
+          0.14分/件<br>+45分（SKU固定）
+        </div>
+      </td>
+      <td class="trs " style="padding-right:8px">• 月次に倉庫全棚を回り商品数を手で数え棚卸表に記入<br>• システム数との突き合わせ・差異確認・修正入力</td>
+    </tr><tr class="cat-spacer" data-cat="sel" style="height: 0px;"><td colspan="4" style="padding:0;height:0;border:none"></td></tr><tr class="cat-row" data-cat="sel"><td colspan="4" style="background:#7d5000">選択項目</td></tr><tr>
+      <td class="tc"><input type="checkbox" id="chk-6" onchange="onCheck(6)"></td>
+      <td class="tn dis">配送方法・運送会社の振り分け</td>
+      <td style="padding:4px 5px;text-align:center;vertical-align:middle">
+        <div style="display:flex;align-items:center;justify-content:center;gap:2px">
+          <input type="number" id="ih-6" class="hi" value="1.3" step="0.5" min="0" disabled="" oninput="onHours(6)">
+          <span style="font-size:9px;color:#c8d3e0">h</span>
+        </div>
+        <div style="font-size:7.5px;color:#e2e8f0;margin-top:2px;line-height:1.5;text-align:center">
+          0.8分/件
+        </div>
+      </td>
+      <td class="trs dis" style="padding-right:8px">• 複数配送会社を使い分ける場合、担当者が目視で仕分けて各ソフトに振り分け入力</td>
+    </tr><tr>
+      <td class="tc"><input type="checkbox" id="chk-7" onchange="onCheck(7)"></td>
+      <td class="tn dis">複数注文の合算・同梱処理</td>
+      <td style="padding:4px 5px;text-align:center;vertical-align:middle">
+        <div style="display:flex;align-items:center;justify-content:center;gap:2px">
+          <input type="number" id="ih-7" class="hi" value="2.1" step="0.5" min="0" disabled="" oninput="onHours(7)">
+          <span style="font-size:9px;color:#c8d3e0">h</span>
+        </div>
+        <div style="font-size:7.5px;color:#e2e8f0;margin-top:2px;line-height:1.5;text-align:center">
+          1.24分/件
+        </div>
+      </td>
+      <td class="trs dis" style="padding-right:8px">• 同梱物の指示を注文ごとに目視確認。同一顧客の複数注文を手動で検出・合算<br>• ギフト包装・熨斗の指示書を個別作成</td>
+    </tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- RIGHT: chart + summary cards -->
+    <div class="right-col">
+      <!-- Chart -->
+      <div class="card" style="flex:1">
+        <div class="card-hd">
+          <h3>📊 月間作業時間（現状 vs LOGILESS導入後）</h3>
+          <div style="display:flex;gap:10px;font-size:9px;color:#aaa">
+            <span style="display:flex;align-items:center;gap:4px">
+              <span style="display:inline-block;width:10px;height:8px;background:#b0b6be;border-radius:2px"></span>現状
+            </span>
+            <span style="display:flex;align-items:center;gap:4px">
+              <span style="display:inline-block;width:10px;height:8px;background:var(--lb);border-radius:2px"></span>導入後
+            </span>
+          </div>
+        </div>
+        <div class="card-bd" style="padding:10px 14px">
+          <div id="chart-area" class="chart-wrap"><div class="cat-band" data-cat="om" style="font-size: 9px; font-weight: 700; color: rgb(255, 255, 255); background: rgb(13, 45, 79); padding: 3px 8px; border-radius: 4px; margin-bottom: 5px; letter-spacing: 0.3px; margin-top: 14px;">受注管理</div><div class="ci">
+        <div class="cl">受注データ入力・転記</div>
+        <div class="c-badge"><span class="rbadge ro">85%<br>削減</span></div>
+        <div class="ct-wrap">
+          <div class="ct-single">
+            <div class="ct-fill" style="width:78.8%;background:#b0b6be"></div>
+            <span style="position:absolute;left:6px;color:white;top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2">3.4h</span>
+          </div>
+          <div class="ct-single">
+            <div class="ct-fill" style="width:11.8%;background:var(--lb)"></div>
+            <span style="position:absolute;left:6px;color:white;top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2">0.5h</span>
+          </div>
+        </div>
+      </div><div class="ci">
+        <div class="cl">送り状・納品書の発行作業</div>
+        <div class="c-badge"><span class="rbadge ro">85%<br>削減</span></div>
+        <div class="ct-wrap">
+          <div class="ct-single">
+            <div class="ct-fill" style="width:73.1%;background:#b0b6be"></div>
+            <span style="position:absolute;left:6px;color:white;top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2">3.2h</span>
+          </div>
+          <div class="ct-single">
+            <div class="ct-fill" style="width:11.0%;background:var(--lb)"></div>
+            <span style="position:absolute;left:6px;color:white;top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2">0.5h</span>
+          </div>
+        </div>
+      </div><div class="ci">
+        <div class="cl">出荷後ステータス更新・追跡番号反映</div>
+        <div class="c-badge"><span class="rbadge ro">75%<br>削減</span></div>
+        <div class="ct-wrap">
+          <div class="ct-single">
+            <div class="ct-fill" style="width:96.2%;background:#b0b6be"></div>
+            <span style="position:absolute;left:6px;color:white;top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2">4.2h</span>
+          </div>
+          <div class="ct-single">
+            <div class="ct-fill" style="width:24.0%;background:var(--lb)"></div>
+            <span style="position:absolute;left:6px;color:white;top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2">1.0h</span>
+          </div>
+        </div>
+      </div><div style="display:flex;align-items:center;gap:10px;padding:5px 8px;background:#f8f9fb;border-radius:5px;margin:4px 0 10px;font-size:10px;border-left:3px solid #0d2d4f">
+      <span style="font-weight:700;color:#0d2d4f;flex-shrink:0">受注管理 小計</span>
+      <span style="color:#999">現状 10.8h</span>
+      <span style="color:#ddd">→</span>
+      <span style="font-weight:800;font-size:12px;color:var(--lb)">▼ 8.7h 削減</span>
+    </div><div class="cat-band" data-cat="wm" style="font-size:9px;font-weight:700;color:#fff;background:#1a6640;padding:3px 8px;border-radius:4px;margin-bottom:5px;letter-spacing:0.3px">倉庫管理</div><div class="ci">
+        <div class="cl">ピッキングリスト・出荷指示書の作成</div>
+        <div class="c-badge"><span class="rbadge ro">65%<br>削減</span></div>
+        <div class="ct-wrap">
+          <div class="ct-single">
+            <div class="ct-fill" style="width:69.2%;background:#b0b6be"></div>
+            <span style="position:absolute;left:6px;color:white;top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2">3.0h</span>
+          </div>
+          <div class="ct-single">
+            <div class="ct-fill" style="width:24.2%;background:var(--lb)"></div>
+            <span style="position:absolute;left:6px;color:white;top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2">1.0h</span>
+          </div>
+        </div>
+      </div><div class="ci">
+        <div class="cl">在庫引当・在庫確認作業</div>
+        <div class="c-badge"><span class="rbadge ro">80%<br>削減</span></div>
+        <div class="ct-wrap">
+          <div class="ct-single">
+            <div class="ct-fill" style="width:100.0%;background:#b0b6be"></div>
+            <span style="position:absolute;left:6px;color:white;top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2">4.3h</span>
+          </div>
+          <div class="ct-single">
+            <div class="ct-fill" style="width:20.0%;background:var(--lb)"></div>
+            <span style="position:absolute;left:6px;color:white;top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2">0.9h</span>
+          </div>
+        </div>
+      </div><div class="ci">
+        <div class="cl">在庫棚卸・実地確認作業</div>
+        <div class="c-badge"><span class="rbadge ro">58%<br>削減</span></div>
+        <div class="ct-wrap">
+          <div class="ct-single">
+            <div class="ct-fill" style="width:22.7%;background:#b0b6be"></div>
+            <span style="position:absolute;left:6px;color:white;top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2">1.0h</span>
+          </div>
+          <div class="ct-single">
+            <div class="ct-fill" style="width:9.5%;background:var(--lb)"></div>
+            <span style="position:absolute;left:6px;color:white;top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2">0.4h</span>
+          </div>
+        </div>
+      </div><div style="display:flex;align-items:center;gap:10px;padding:5px 8px;background:#f8f9fb;border-radius:5px;margin:4px 0 10px;font-size:10px;border-left:3px solid #1a6640">
+      <span style="font-weight:700;color:#1a6640;flex-shrink:0">倉庫管理 小計</span>
+      <span style="color:#999">現状 8.3h</span>
+      <span style="color:#ddd">→</span>
+      <span style="font-weight:800;font-size:12px;color:var(--lb)">▼ 6.0h 削減</span>
+    </div></div>
+        </div>
+      </div>
+
+      <!-- Summary panels -->
+      <div class="roi-panels">
+        <!-- 現状 -->
+        <div class="roi-panel">
+          <div class="roi-panel-hd"><p>現　状</p></div>
+          <div class="roi-panel-row" style="flex:1">
+            <div class="roi-row-left">
+              <div class="roi-icon-lbl">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <p class="roi-lbl">月間作業時間</p>
+              </div>
+              <p class="roi-sub" id="sc-bh-yr">年間換算 約229h</p>
+            </div>
+            <div class="roi-row-right">
+              <p class="roi-val"><span id="sc-bh">19.1</span><span class="roi-val-unit">h / 月</span></p>
+            </div>
+          </div>
+          <div class="roi-panel-row" style="flex:1">
+            <div class="roi-row-left">
+              <div class="roi-icon-lbl">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <p class="roi-lbl">年間換算</p>
+              </div>
+              <p class="roi-sub" id="sc-bh-days">約29営業日分</p>
+            </div>
+            <div class="roi-row-right">
+              <p class="roi-val"><span id="sc-bh-yr-val">229</span><span class="roi-val-unit">h / 年</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOGILESS導入後 -->
+        <div class="roi-panel roi-panel-effect">
+          <div class="roi-panel-hd"><p>LOGILESS 導入後</p></div>
+          <div class="roi-panel-row roi-time-row">
+            <div class="roi-row-left">
+              <div class="roi-icon-lbl">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#185fa5" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <p class="roi-lbl">月間削減工数</p>
+              </div>
+              <p class="roi-sub" id="sc-sh-yr">年間換算 約176h削減</p>
+            </div>
+            <div class="roi-row-right">
+              <p class="roi-val"><span id="sc-sh">−14.7</span><span class="roi-val-unit">h / 月</span></p>
+              <p class="roi-val-sub">導入後 <span id="sc-after" style="font-weight:800">4.4</span>h / 月</p>
+            </div>
+          </div>
+          <div class="roi-panel-row roi-yr-row">
+            <div class="roi-row-left">
+              <div class="roi-icon-lbl">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3b6d11" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                <p class="roi-lbl">年間削減換算</p>
+              </div>
+              <p class="roi-sub" id="sc-yr-days">約22営業日分に相当</p>
+            </div>
+            <div class="roi-row-right">
+              <p class="roi-val"><span id="sc-yr">約176</span><span class="roi-val-unit">h / 年</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="pf" id="pf"><strong>【ご注意】</strong>本シミュレーターは、LOGILESSの導入事例をもとにした試算値です。デフォルト設定はLOGILESS Blog掲載事例の平均値を参考にしています。実際の削減効果は、運用体制・取扱商品・連携モール数などの状況により異なりますので、参考値としてご活用ください。</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─────────────────────────────────────────────
+   定義データ
+───────────────────────────────────────────── */
+const SELF_DEFS = [
+  {
+    name:'受注データ入力・転記', cat:'om',
+    basePerItem:1.25, storePerItem:0.4, baseFixed:0, storeFixed:0,
+    r:0.85, c:'#2e86c1',
+    reason:'• 各ECサイトからCSVをダウンロードし注文データを目視確認・修正<br>• 基幹システムやExcelに取り込み後、商品・数量・住所をチェック。複数モール分を繰り返す'
+  },
+  {
+    name:'送り状・納品書の発行作業', cat:'om',
+    basePerItem:1.5, storePerItem:0.20, baseFixed:0, storeFixed:0,
+    r:0.85, c:'#e67e22',
+    reason:'• 送り状ソフトへの連携CSVを加工・取込<br>• ECサイトより納品書を出力・印刷。複数モール分繰り返す'
+  },
+  {
+    name:'出荷後ステータス更新・追跡番号反映', cat:'om',
+    basePerItem:1.0, storePerItem:0.75, baseFixed:0, storeFixed:0,
+    r:0.75, c:'#27ae60',
+    reason:'• 各ECサイト管理画面を開き出荷完了を1件ずつクリック<br>• 追跡番号を手動で各モールに貼り付け登録。API非対応モールは個別操作'
+  },
+  {
+    name:'ピッキングリスト・出荷指示書の作成', cat:'wm',
+    basePerItem:1.5, storePerItem:0.15, baseFixed:0, storeFixed:0,
+    r:0.65, c:'#8e44ad',
+    reason:'• 受注データをエクセルに貼り付けリスト作成・印刷<br>• 当日分・翌日分を締め時刻ごとに手動で分割・再印刷'
+  },
+  {
+    name:'在庫引当・在庫確認作業', cat:'wm',
+    basePerItem:1.0, storePerItem:0.50, baseFixed:0, storeFixed:0,
+    skuFixed:{ base:0.5, freq:4 },
+    r:0.80, c:'#1abc9c',
+    reason:'• 注文が入るたびに在庫管理表を開き残数を目視確認して手動減算<br>• 全SKUの在庫水準を週次確認・複数モール間の売り越し照合'
+  },
+  {
+    name:'在庫棚卸・実地確認作業', cat:'wm',
+    basePerItem:0.10, storePerItem:0.02, baseFixed:0, storeFixed:0,
+    r:0.58, c:'#c0392b', skuBased:true,
+    reason:'• 月次に倉庫全棚を回り商品数を手で数え棚卸表に記入<br>• システム数との突き合わせ・差異確認・修正入力'
+  },
+  {
+    name:'配送方法・運送会社の振り分け', cat:'sel',
+    basePerItem:0.50, storePerItem:0.15, baseFixed:0, storeFixed:0,
+    r:0.75, c:'#5b9bd5',
+    reason:'• 複数配送会社を使い分ける場合、担当者が目視で仕分けて各ソフトに振り分け入力'
+  },
+  {
+    name:'複数注文の合算・同梱処理', cat:'sel',
+    basePerItem:1.0, storePerItem:0.12, baseFixed:0, storeFixed:0,
+    r:0.70, c:'#ed7d31',
+    reason:'• 同梱物の指示を注文ごとに目視確認。同一顧客の複数注文を手動で検出・合算<br>• ギフト包装・熨斗の指示書を個別作成'
+  },
+];
+const EXT_DEFS = [
+  {
+    name:'受注データ入力・転記', cat:'om',
+    basePerItem:1.25, storePerItem:0.4, baseFixed:0, storeFixed:0,
+    r:0.80, c:'#2e86c1',
+    reason:'• 各ECサイトからCSVをダウンロードし注文データを目視確認・修正<br>• 基幹システムやExcelに取り込み後、商品・数量・住所をチェック。複数モール分を繰り返す'
+  },
+  {
+    name:'3PLへの出荷依頼送受信', cat:'om',
+    basePerItem:0.05, storePerItem:0.05, baseFixed:200, storeFixed:100,
+    r:0.80, c:'#e67e22',
+    reason:'• 各店舗別に倉庫指定フォーマットへCSVを加工しメール・SFTP・WMS画面で送信<br>• 受取確認・エラー時の再送対応'
+  },
+  {
+    name:'出荷後ステータス更新・追跡番号反映', cat:'om',
+    basePerItem:0.05, storePerItem:0.05, baseFixed:200, storeFixed:60,
+    r:0.70, c:'#27ae60',
+    reason:'• 倉庫からの出荷実績CSVを受信・加工<br>• 各ECサイトへの出荷完了ステータス更新・追跡番号の一括反映'
+  },
+  {
+    name:'在庫引当・在庫確認作業', cat:'wm',
+    basePerItem:0.20, storePerItem:0.05, baseFixed:0, storeFixed:0,
+    skuFixed:{ base:1.2, freq:4 },
+    r:0.60, c:'#8e44ad',
+    reason:'• 倉庫から週次で送られる在庫報告とSKUごとに突き合わせ<br>• 倉庫・自社・各モール在庫の3点一致を週次チェック・差異時の問い合わせ・修正'
+  },
+  {
+    name:'入荷予定・補充指示の連絡管理', cat:'wm',
+    basePerItem:0, storePerItem:0, baseFixed:30, storeFixed:0,
+    skuFixed:{ base:0.3, freq:1 },
+    r:0.55, c:'#1abc9c',
+    reason:'• エクセルで在庫残数を目視確認し発注タイミング・補充数量を手動判断して発注<br>• 倉庫から入荷完了連絡を受けて在庫表に手動加算'
+  },
+  {
+    name:'配送方法・振り分け（複数拠点）', cat:'sel',
+    basePerItem:1.0, storePerItem:0.22, baseFixed:0, storeFixed:0,
+    r:0.70, c:'#5b9bd5',
+    reason:'• 倉庫が複数拠点ある場合、商品カテゴリや在庫状況に応じてどの倉庫に振り分けるかを手動で判断'
+  },
+  {
+    name:'複数注文の合算・同梱処理', cat:'sel',
+    basePerItem:1.0, storePerItem:0.12, baseFixed:0, storeFixed:0,
+    r:0.70, c:'#ed7d31',
+    reason:'• ギフト包装・同梱チラシなど特殊指示を備考欄に手入力してから3PLへ送付<br>• 特殊対応のある注文を手動で仕分け・指示書作成'
+  },
+];
+
+let S = {
+  type:'self', vol:100, stores:3, skus:30,
+  selfSt: SELF_DEFS.map(d=>({ en: d.cat !== 'sel', customH:null })),
+  extSt:  EXT_DEFS.map(d=> ({ en: d.cat !== 'sel', customH:null })),
+};
+
+const defs   = () => S.type==='self' ? SELF_DEFS : EXT_DEFS;
+const istate = () => S.type==='self' ? S.selfSt  : S.extSt;
+
+const defH = (d) => {
+  let fixedBase, fixedStore;
+  if (d.skuBased) {
+    fixedBase  = S.skus * 1.5;
+    fixedStore = 0;
+  } else if (d.skuFixed) {
+    fixedBase  = (d.baseFixed || 0) + S.skus * d.skuFixed.base * d.skuFixed.freq;
+    fixedStore = d.storeFixed || 0;
+  } else {
+    fixedBase  = d.baseFixed  || 0;
+    fixedStore = d.storeFixed || 0;
+  }
+  const fixedTotal = fixedBase + fixedStore * (S.stores - 1);
+  return ((d.basePerItem + d.storePerItem*(S.stores-1)) * S.vol + fixedTotal) / 60;
+};
+const getH = (d, st) => st.customH !== null ? st.customH : defH(d);
+const fH   = n => n.toFixed(1);
+
+const CAT = {
+  om:  { lbl:'受注管理', bg:'#0d2d4f' },
+  wm:  { lbl:'倉庫管理', bg:'#1a6640' },
+  sel: { lbl:'選択項目', bg:'#7d5000' },
+};
+
+/* ── URL encode/decode ── */
+function encode(){
+  const d = {};
+  if(S.type !== 'self') d.t = 1;
+  if(S.vol  !== 100)    d.v = S.vol;
+  if(S.stores !== 3)    d.st = S.stores;
+  if(S.skus !== 30)     d.k = S.skus;
+  const packItems = (arr) => {
+    const obj = {};
+    arr.forEach((s,i)=>{
+      const entry = {};
+      if(!s.en) entry.e = 0;
+      if(s.customH !== null) entry.h = s.customH;
+      if(Object.keys(entry).length) obj[i] = entry;
+    });
+    return Object.keys(obj).length ? obj : undefined;
+  };
+  const ps = packItems(S.selfSt);
+  const pe = packItems(S.extSt);
+  if(ps) d.s = ps;
+  if(pe) d.e = pe;
+  return btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+}
+function decode(h){
+  try {
+    const d = JSON.parse(decodeURIComponent(escape(atob(h))));
+    S.type   = d.t === 1 ? 'ext' : 'self';
+    S.vol    = d.v  ?? 100;
+    S.stores = d.st ?? 3;
+    S.skus   = d.k  ?? 30;
+    if(d.s) Object.entries(d.s).forEach(([i,v])=>{
+      const st = S.selfSt[+i]; if(!st) return;
+      if(v.e !== undefined) st.en = v.e !== 0;
+      if(v.h !== undefined) st.customH = v.h;
+    });
+    if(d.e) Object.entries(d.e).forEach(([i,v])=>{
+      const st = S.extSt[+i]; if(!st) return;
+      if(v.e !== undefined) st.en = v.e !== 0;
+      if(v.h !== undefined) st.customH = v.h;
+    });
+  } catch(e){}
+}
+function shareURL(){
+  const hash = encode();
+  history.replaceState(null, '', '#' + hash);
+  const url = location.origin + location.pathname + '#' + hash;
+  document.getElementById('share-input').value = url;
+  document.getElementById('share-modal').classList.add('open');
+}
+function copyURL(){
+  const input = document.getElementById('share-input');
+  input.select(); input.setSelectionRange(0, 99999);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch(_){}
+  if(ok){ showToast('コピーしました！'); setTimeout(closeModal, 600); return; }
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(input.value)
+      .then(()=>{ showToast('コピーしました！'); setTimeout(closeModal, 600); })
+      .catch(()=> showToast('手動でコピーしてください'));
+  }
+}
+function closeModal(){ document.getElementById('share-modal').classList.remove('open'); }
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 2800);
+}
+function pushURL(){ history.replaceState(null,'','#'+encode()); }
+
+/* ── UI イベント ── */
+function setType(t){
+  S.type = t;
+  document.getElementById('btn-self').classList.toggle('act', t==='self');
+  document.getElementById('btn-ext').classList.toggle('act',  t==='ext');
+  renderAll(); pushURL();
+}
+function syncVolPills(v){
+  document.querySelectorAll('#vol-pills button').forEach((b,i)=>
+    b.classList.toggle('act',[100,200,300,500,1000][i]===v));
+}
+function setVol(v){
+  S.vol = v;
+  S.selfSt.forEach(s=>s.customH=null);
+  S.extSt.forEach(s=> s.customH=null);
+  document.getElementById('inp-vol').value = v;
+  syncVolPills(v); renderAll(); pushURL();
+}
+function onVolInput(){
+  const v = parseInt(document.getElementById('inp-vol').value);
+  if(!isNaN(v) && v > 0){
+    S.vol = v;
+    S.selfSt.forEach(s=>s.customH=null);
+    S.extSt.forEach(s=> s.customH=null);
+    syncVolPills(v); renderAll(); pushURL();
+  }
+}
+function onStores(){
+  S.stores = parseInt(document.getElementById('inp-stores').value)||3;
+  S.selfSt.forEach(s=>s.customH=null);
+  S.extSt.forEach(s=> s.customH=null);
+  renderAll(); pushURL();
+}
+function onSKU(){
+  const v = parseInt(document.getElementById('inp-sku').value);
+  if(!isNaN(v) && v > 0){
+    S.skus = v;
+    SELF_DEFS.forEach((d,i)=>{ if(d.skuBased||d.skuFixed) S.selfSt[i].customH = null; });
+    EXT_DEFS.forEach((d,i)=>{ if(d.skuBased||d.skuFixed) S.extSt[i].customH = null; });
+    renderAll(); pushURL();
+  }
+}
+function onCheck(idx){
+  const st = istate()[idx];
+  st.en = document.getElementById('chk-'+idx).checked;
+  document.getElementById('ih-'+idx).disabled = !st.en;
+  const row = document.getElementById('chk-'+idx).closest('tr');
+  row.querySelector('.tn').classList.toggle('dis', !st.en);
+  row.querySelector('.trs').classList.toggle('dis', !st.en);
+  renderChart(); renderStats();
+  requestAnimationFrame(syncBands);
+  pushURL();
+}
+function onHours(idx){
+  const v = parseFloat(document.getElementById('ih-'+idx).value);
+  if(!isNaN(v) && v>=0) istate()[idx].customH = v;
+  renderChart(); renderStats(); pushURL();
+}
+
+/* ── 計算 ── */
+function calcRows(){
+  return defs().map((d,i)=>{
+    const st = istate()[i];
+    return { name:d.name, en:st.en, bH:getH(d,st), red:d.r, c:d.c, reason:d.reason, cat:d.cat };
+  });
+}
+
+/* ── 参考工数の簡略表示 ── */
+function perItemRefStr(d){
+  const perVar = (d.basePerItem + d.storePerItem*(S.stores-1)).toFixed(2).replace(/\.?0+$/,'');
+  const parts = [];
+  if(d.basePerItem > 0 || d.storePerItem > 0){
+    parts.push(`${perVar}分/件`);
+  }
+  let fixedMin = 0;
+  if(d.skuBased){
+    fixedMin = S.skus * 1.5;
+  } else if(d.skuFixed){
+    fixedMin = S.skus * d.skuFixed.base * d.skuFixed.freq;
+  } else {
+    fixedMin = (d.baseFixed||0) + (d.storeFixed||0)*(S.stores-1);
+  }
+  if(fixedMin > 0){
+    const label = (d.skuBased||d.skuFixed) ? '（SKU固定）' : '（固定）';
+    parts.push(`+${Math.round(fixedMin)}分${label}`);
+  }
+  return parts.join('<br>') || '—';
+}
+
+/* ── 全体再描画 ── */
+function renderAll(){
+  document.getElementById('inp-vol').value    = S.vol;
+  document.getElementById('inp-sku').value    = S.skus;
+  document.getElementById('btn-self').classList.toggle('act', S.type==='self');
+  document.getElementById('btn-ext').classList.toggle('act',  S.type==='ext');
+  syncVolPills(S.vol);
+  document.getElementById('inp-stores').value = S.stores;
+  renderItemsTable();
+  renderChart();
+  renderStats();
+  requestAnimationFrame(syncBands);
+}
+
+/* ── 項目テーブル ── */
+function renderItemsTable(){
+  const ds = defs(), ss = istate();
+  let h = `<tr class="tbl-hd">
+    <td class="tc"></td>
+    <td style="width:152px">作業項目</td>
+    <td style="text-align:center;width:86px">月間工数</td>
+    <td>作業例</td>
+  </tr>`;
+  let lastCat = null;
+  ds.forEach((d,i)=>{
+    const st = ss[i], bh = getH(d,st);
+    if(d.cat !== lastCat){
+      lastCat = d.cat;
+      const info = CAT[d.cat];
+      h += `<tr class="cat-spacer" data-cat="${d.cat}"><td colspan="4" style="padding:0;height:0;border:none"></td></tr>`;
+      h += `<tr class="cat-row" data-cat="${d.cat}"><td colspan="4" style="background:${info.bg}">${info.lbl}</td></tr>`;
+    }
+    h += `<tr>
+      <td class="tc"><input type="checkbox" id="chk-${i}" ${st.en?'checked':''} onchange="onCheck(${i})"></td>
+      <td class="tn ${st.en?'':'dis'}">${d.name}</td>
+      <td style="padding:4px 5px;text-align:center;vertical-align:middle">
+        <div style="display:flex;align-items:center;justify-content:center;gap:2px">
+          <input type="number" id="ih-${i}" class="hi" value="${fH(bh)}" step="0.5" min="0"
+            ${st.en?'':'disabled'} oninput="onHours(${i})">
+          <span style="font-size:9px;color:${st.en?'#475569':'#c8d3e0'}">h</span>
+        </div>
+        <div style="font-size:7.5px;color:${st.en?'#94a3b8':'#e2e8f0'};margin-top:2px;line-height:1.5;text-align:center">
+          ${perItemRefStr(d)}
+        </div>
+      </td>
+      <td class="trs ${st.en?'':'dis'}" style="padding-right:8px">${d.reason}</td>
+    </tr>`;
+  });
+  document.getElementById('items-tbl').innerHTML = h;
+}
+
+/* ── チャート ── */
+function renderChart(){
+  const rs = calcRows(), active = rs.filter(r=>r.en);
+  const maxH = Math.max(...active.map(r=>r.bH), 0.01);
+  let h = '';
+  ['om','wm','sel'].forEach(cat=>{
+    const catRows = rs.filter(r=>r.cat===cat);
+    const actRows = catRows.filter(r=>r.en);
+    if(actRows.length===0) return;
+    const info = CAT[cat];
+    h += `<div class="cat-band" data-cat="${cat}" style="font-size:9px;font-weight:700;color:#fff;background:${info.bg};padding:3px 8px;border-radius:4px;margin-bottom:5px;letter-spacing:0.3px">${info.lbl}</div>`;
+    catRows.forEach(r=>{
+      if(!r.en) return;
+      const savedH = r.bH*r.red, afterH = r.bH-savedH;
+      const bPct = r.bH/maxH*100, aPct = afterH/maxH*100;
+      const rp = Math.round(r.red*100);
+      const fits = (pct, lbl) => pct/100*330 > lbl.length*5.5+6;
+      const bLbl = fH(r.bH)+'h', aLbl = fH(afterH)+'h';
+      const bIn = fits(bPct,bLbl), aIn = fits(aPct,aLbl);
+      h += `<div class="ci">
+        <div class="cl">${r.name}</div>
+        <div class="c-badge"><span class="rbadge ro">${rp}%<br>削減</span></div>
+        <div class="ct-wrap">
+          <div class="ct-single">
+            <div class="ct-fill" style="width:${bPct.toFixed(1)}%;background:#b0b6be"></div>
+            <span style="position:absolute;${bIn?'left:6px;color:white;':`left:calc(${bPct.toFixed(1)}% + 5px);color:#777;`}top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2">${bLbl}</span>
+          </div>
+          <div class="ct-single">
+            <div class="ct-fill" style="width:${aPct.toFixed(1)}%;background:var(--lb)"></div>
+            <span style="position:absolute;${aIn?'left:6px;color:white;':`left:calc(${aPct.toFixed(1)}% + 5px);color:var(--lb);`}top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2">${aLbl}</span>
+          </div>
+        </div>
+      </div>`;
+    });
+    const catB = actRows.reduce((s,r)=>s+r.bH, 0);
+    const catS = actRows.reduce((s,r)=>s+r.bH*r.red, 0);
+    h += `<div style="display:flex;align-items:center;gap:10px;padding:5px 8px;background:#f8f9fb;border-radius:5px;margin:4px 0 10px;font-size:10px;border-left:3px solid ${info.bg}">
+      <span style="font-weight:700;color:${info.bg};flex-shrink:0">${info.lbl} 小計</span>
+      <span style="color:#999">現状 ${fH(catB)}h</span>
+      <span style="color:#ddd">→</span>
+      <span style="font-weight:800;font-size:12px;color:var(--lb)">▼ ${fH(catS)}h 削減</span>
+    </div>`;
+  });
+  document.getElementById('chart-area').innerHTML =
+    h||'<div style="color:#ccc;font-size:10px;padding:8px 0">項目を選択してください</div>';
+}
+
+/* ── サマリー統計 ── */
+function renderStats(){
+  const rs = calcRows();
+  let totB=0, totS=0;
+  rs.forEach(r=>{ if(r.en){ totB+=r.bH; totS+=r.bH*r.red; } });
+  const afterTotal = totB - totS;
+  const yrB  = Math.round(totB  * 12);
+  const yrS  = Math.round(totS  * 12);
+  const days = Math.round(yrS / 8);
+
+  document.getElementById('sc-bh').textContent        = fH(totB);
+  document.getElementById('sc-bh-yr').textContent     = '年間換算 約' + yrB + 'h';
+  document.getElementById('sc-bh-yr-val').textContent = yrB;
+  document.getElementById('sc-bh-days').textContent   = '約' + Math.round(yrB / 8) + '営業日分';
+
+  document.getElementById('sc-sh').textContent        = '−' + fH(totS);
+  document.getElementById('sc-sh-yr').textContent     = '年間換算 約' + yrS + 'h削減';
+  document.getElementById('sc-after').textContent     = fH(afterTotal);
+
+  document.getElementById('sc-yr').textContent        = '約' + yrS;
+  document.getElementById('sc-yr-days').textContent   = '約' + days + '営業日分に相当';
+
+  document.getElementById('pf').innerHTML =
+    `<strong>【ご注意】</strong>本シミュレーターは、LOGILESSの導入事例をもとにした試算値です。デフォルト設定はLOGILESS Blog掲載事例の平均値を参考にしています。実際の削減効果は、運用体制・取扱商品・連携モール数などの状況により異なりますので、参考値としてご活用ください。`;
+}
+
+/* ── 帯位置の同期（左テーブル ↔ 右チャート） ── */
+function syncBands(){
+  const cats = ['om','wm','sel'];
+  document.querySelectorAll('#items-tbl tr.cat-spacer').forEach(r => r.style.height = '0');
+  document.querySelectorAll('#chart-area .cat-band').forEach(b => b.style.marginTop = '');
+  void document.getElementById('items-tbl').offsetHeight;
+  void document.getElementById('chart-area').offsetHeight;
+  cats.forEach(cat => {
+    const lBand = document.querySelector(`#items-tbl tr.cat-row[data-cat="${cat}"]`);
+    const rBand = document.querySelector(`#chart-area .cat-band[data-cat="${cat}"]`);
+    if(!lBand || !rBand) return;
+    const lTop = lBand.getBoundingClientRect().top;
+    const rTop = rBand.getBoundingClientRect().top;
+    const diff = lTop - rTop;
+    if(diff > 1){
+      rBand.style.marginTop = diff + 'px';
+    } else if(diff < -1){
+      const spacer = document.querySelector(`#items-tbl tr.cat-spacer[data-cat="${cat}"]`);
+      if(spacer) spacer.style.height = (-diff) + 'px';
+    }
+  });
+}
+
+/* ── 初期化 ── */
+(function(){
+  const h = location.hash.slice(1);
+  if(h) decode(h);
+  renderAll();
+})();
+</script>
+
+
+</body></html>
